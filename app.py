@@ -80,18 +80,29 @@ def home():
     })
 
 
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok"}), 200
+
+
 @app.route("/pokemon", methods=["GET"])
 def list_pokemon():
     type_filter = request.args.get("type")
     results = POKEMON
     if type_filter:
-        results = [p for p in POKEMON if p["types"][0].lower() == type_filter.lower()]
+        results = [
+            p for p in POKEMON
+            if any(t.lower() == type_filter.lower() for t in p["types"])
+        ]
     return jsonify({"count": len(results), "pokemon": results})
 
 
 @app.route("/pokemon/bug", methods=["GET"])
 def bug_pokemon():
-    results = [p for p in POKEMON if "Bug" in p["type"]]
+    results = [
+        p for p in POKEMON
+        if any(t.lower() == "bug" for t in p["types"])
+    ]
     return jsonify({"count": len(results), "pokemon": results})
 
 
@@ -106,7 +117,7 @@ def get_pokemon(pokemon_id):
 @app.route("/pokemon/name/<name>", methods=["GET"])
 def get_pokemon_by_name(name):
     for pokemon in POKEMON:
-        if pokemon["name"] == name:
+        if pokemon["name"].lower() == name.lower():
             return jsonify(pokemon)
     return jsonify({"error": f"Pokemon named {name} not found"}), 404
 
@@ -215,4 +226,4 @@ def add_pokemon():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=8000)
+    app.run(debug=False, host="0.0.0.0", port=8000)
